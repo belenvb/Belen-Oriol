@@ -53,7 +53,7 @@ const h=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 function status(msg,bad=false){$('status').innerHTML=msg?'<div class="'+(bad?'error':'success')+'">'+h(msg)+'</div>':'';}
 function run(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));}
 function setBusy(v){busy=v;document.querySelectorAll('button,input[type=checkbox]').forEach(x=>x.disabled=v);}
-async function load(){try{model=await run('getSendingDashboardData');$('siteUrl').value=model.websiteUrl||'';render();}catch(e){status(e.message||String(e),true);}}
+async function load(){try{model=await run('getSendingDashboardData');if(model?.loadError){status(model.loadError,true);return;}$('siteUrl').value=model.websiteUrl||'';render();}catch(e){status(e.message||String(e),true);}}
 async function action(name,...args){if(busy)return null;status('');setBusy(true);try{const result=await run(name,...args);await load();return result;}catch(e){status(e.message||String(e),true);return null;}finally{setBusy(false);}}
 const fmt=x=>x?new Date(x).toLocaleDateString('es-ES'):'Pendiente';
 function valid(r){return !r.issue&&!!r.link&&r.active;}
