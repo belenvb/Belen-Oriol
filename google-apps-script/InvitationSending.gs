@@ -502,8 +502,12 @@ function refreshInvitationSendingStatuses() {
 }
 
 function getSendingDashboardData() {
+  let stage = 'preparar columnas y leer invitaciones';
+  try {
   const {records} = sendingRows_();
+  stage = 'leer respuestas RSVP';
   const rsvpCodes = readRsvpCodes_();
+  stage = 'preparar datos del panel';
   const publicRows = records.map(r => {
     let link='', whatsappUrl='',smsUrl='',whatsappText='',smsText='',mainIssue='';
     const issues = {};
@@ -530,6 +534,11 @@ function getSendingDashboardData() {
     };
   });
   return {websiteUrl:getWeddingWebsiteUrl(),hasUrl:!!getWeddingWebsiteUrl(),rows:publicRows};
+  } catch (error) {
+    const message = String(error && error.message || error || 'Error desconocido').replace(/[\\r\\n]+/g, ' ').slice(0, 240);
+    console.error('getSendingDashboardData failed at ' + stage + ': ' + message);
+    return {loadError: 'Falló al ' + stage + '. ' + message, rows: []};
+  }
 }
 
 // Configure privately in Script Properties. Never commit the organizer's address.
